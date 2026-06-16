@@ -1,5 +1,6 @@
 package com.pandascript.spawnfly;
 
+import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -20,6 +21,7 @@ public final class SpawnFly extends JavaPlugin implements Listener {
     private SpawnRegion region;
     private FlyManager flyManager;
     private SpawnFlyCommand spawnFlyCommand;
+    private ScheduledTask safetyTask;
 
     @Override
     public void onEnable() {
@@ -37,27 +39,28 @@ public final class SpawnFly extends JavaPlugin implements Listener {
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
-        Bukkit.getGlobalRegionScheduler().runDelayed(this, task -> {
+        FoliaTasks.runGlobalDelayed(this, 1L, () -> {
             region.load(getConfig());
             flyManager.updateAllPlayers();
-        }, 1L);
+        });
         startSafetyTask();
         getLogger().info("SpawnFly enabled by PandaScript.");
     }
 
     @Override
     public void onDisable() {
+        stopSafetyTask();
         if (flyManager != null) {
             for (Player player : Bukkit.getOnlinePlayers()) {
                 if (!player.hasPermission(getConfig().getString("permissions.bypass", "spawnfly.bypass"))) {
-                    player.getScheduler().run(this, task -> {
+                    FoliaTasks.runForPlayer(this, player, () -> {
                         if (player.isFlying()) {
                             player.setFlying(false);
                         }
                         if (player.getAllowFlight()) {
                             player.setAllowFlight(false);
                         }
-                    }, null);
+                    });
                 }
             }
         }
@@ -69,6 +72,7 @@ public final class SpawnFly extends JavaPlugin implements Listener {
         spawnFlyCommand.reloadMessages(getConfig());
         region.load(getConfig());
         flyManager.updateAllPlayers();
+        startSafetyTask();
     }
 
     public FlyManager getFlyManager() {
@@ -76,20 +80,28 @@ public final class SpawnFly extends JavaPlugin implements Listener {
     }
 
     private void startSafetyTask() {
+        stopSafetyTask();
         long interval = getConfig().getLong("settings.check-interval-ticks", 20L);
         if (interval <= 0L) {
             return;
         }
-        Bukkit.getGlobalRegionScheduler().runAtFixedRate(this, task -> {
+        safetyTask = Bukkit.getGlobalRegionScheduler().runAtFixedRate(this, task -> {
             for (Player player : Bukkit.getOnlinePlayers()) {
-                player.getScheduler().run(this, scheduledTask -> flyManager.updateFlight(player), null);
+                FoliaTasks.runForPlayer(this, player, () -> flyManager.updateFlight(player));
             }
         }, interval, interval);
     }
 
+    private void stopSafetyTask() {
+        if (safetyTask != null) {
+            safetyTask.cancel();
+            safetyTask = null;
+        }
+    }
+
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onJoin(PlayerJoinEvent event) {
-        flyManager.updateFlight(event.getPlayer());
+        FoliaTasks.runForPlayer(this, event.getPlayer(), () -> flyManager.updateFlight(event.getPlayer()));
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -116,22 +128,22 @@ public final class SpawnFly extends JavaPlugin implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onTeleport(PlayerTeleportEvent event) {
-        event.getPlayer().getScheduler().run(this, task -> flyManager.updateFlight(event.getPlayer()), null);
+        FoliaTasks.runDelayedForPlayer(this, event.getPlayer(), 1L, () -> flyManager.updateFlight(event.getPlayer()));
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onWorldChange(PlayerChangedWorldEvent event) {
-        flyManager.updateFlight(event.getPlayer());
+        FoliaTasks.runForPlayer(this, event.getPlayer(), () -> flyManager.updateFlight(event.getPlayer()));
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onRespawn(PlayerRespawnEvent event) {
-        event.getPlayer().getScheduler().runDelayed(this, task -> flyManager.updateFlight(event.getPlayer()), null, 1L);
+        FoliaTasks.runDelayedForPlayer(this, event.getPlayer(), 1L, () -> flyManager.updateFlight(event.getPlayer()));
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onGameModeChange(PlayerGameModeChangeEvent event) {
-        event.getPlayer().getScheduler().run(this, task -> flyManager.updateFlight(event.getPlayer()), null);
+        FoliaTasks.runForPlayer(this, event.getPlayer(), () -> flyManager.updateFlight(event.getPlayer()));
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)

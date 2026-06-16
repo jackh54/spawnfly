@@ -1,18 +1,18 @@
 # SpawnFly
 
-A free, configurable Paper plugin by **PandaScript** that grants flight inside a defined spawn region and reliably removes it when players leave.
+A free, configurable Paper and Folia plugin by **PandaScript** that grants flight inside a defined spawn region and reliably removes it when players leave.
 
 ## Features
 
+- Folia-compatible with `folia-supported: true` and region-safe schedulers
 - Define a spawn flight region with two corners
 - Fully configurable permissions, messages, world name, and safety checks
-- Folia-compatible schedulers
 - Multiple safeguards against players getting stuck in fly mode
 - Creative and spectator gamemodes are left untouched
 
 ## Requirements
 
-- Paper 1.21+ (or compatible fork such as Folia)
+- Paper 1.21+ or Folia 1.21+
 - Java 21+
 
 ## Installation
@@ -80,6 +80,10 @@ messages:
   region-not-configured: "&cRegion is not fully configured yet."
   region-info: "&eWorld: &f%world% &7| &eCorner 1: &f%corner1% &7| &eCorner 2: &f%corner2%"
 ```
+
+## Folia Support
+
+This plugin is explicitly marked as Folia-compatible (`folia-supported: true`). All player and world mutations run through Folia's `EntityScheduler` and `GlobalRegionScheduler`, so it works correctly on region-threaded servers. Commands that read player locations are dispatched to the player's region thread before executing.
 
 ## Setup
 

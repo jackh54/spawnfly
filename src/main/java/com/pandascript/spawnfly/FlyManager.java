@@ -61,7 +61,7 @@ public final class FlyManager {
 
     public void updateAllPlayers() {
         for (Player player : Bukkit.getOnlinePlayers()) {
-            player.getScheduler().run(plugin, task -> updateFlight(player), null);
+            FoliaTasks.runForPlayer(plugin, player, () -> updateFlight(player));
         }
     }
 

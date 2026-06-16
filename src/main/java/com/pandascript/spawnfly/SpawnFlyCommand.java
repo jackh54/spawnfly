@@ -63,9 +63,13 @@ public final class SpawnFlyCommand implements CommandExecutor, TabCompleter {
                     send(sender, playersOnlyMessage);
                     return true;
                 }
-                region.saveCorner(subcommand.equals("setcorner1") ? "corner1" : "corner2", player.getLocation());
-                send(sender, subcommand.equals("setcorner1") ? corner1Message : corner2Message);
-                plugin.getFlyManager().updateFlight(player);
+                String cornerKey = subcommand.equals("setcorner1") ? "corner1" : "corner2";
+                String successMessage = subcommand.equals("setcorner1") ? corner1Message : corner2Message;
+                FoliaTasks.runForPlayer(plugin, player, () -> {
+                    region.saveCorner(cornerKey, player.getLocation());
+                    send(player, successMessage);
+                    plugin.getFlyManager().updateFlight(player);
+                });
             }
             case "reload" -> {
                 plugin.reloadPlugin();

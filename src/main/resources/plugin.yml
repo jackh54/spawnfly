@@ -3,8 +3,9 @@ version: '${project.version}'
 main: com.pandascript.spawnfly.SpawnFly
 api-version: '1.21'
 author: PandaScript
-description: Configurable spawn region flight for Paper servers
+description: Configurable spawn region flight for Paper and Folia servers
 website: https://github.com/PandaScript/spawnfly
+folia-supported: true
 
 commands:
   spawnfly:
