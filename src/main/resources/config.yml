@@ -32,3 +32,4 @@ messages:
   reload-success: "&aConfiguration reloaded."
   region-not-configured: "&cRegion is not fully configured yet."
   region-info: "&eWorld: &f%world% &7| &eCorner 1: &f%corner1% &7| &eCorner 2: &f%corner2%"
+  schedule-failed: "&cCould not complete action. Please try again."

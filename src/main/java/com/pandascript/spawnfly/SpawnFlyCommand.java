@@ -27,6 +27,7 @@ public final class SpawnFlyCommand implements CommandExecutor, TabCompleter {
     private String reloadMessage;
     private String regionNotConfiguredMessage;
     private String regionInfoMessage;
+    private String scheduleFailedMessage;
 
     public SpawnFlyCommand(SpawnFly plugin, SpawnRegion region) {
         this.plugin = plugin;
@@ -44,6 +45,7 @@ public final class SpawnFlyCommand implements CommandExecutor, TabCompleter {
         reloadMessage = config.getString("messages.reload-success", "&aConfiguration reloaded.");
         regionNotConfiguredMessage = config.getString("messages.region-not-configured", "&cRegion is not fully configured yet.");
         regionInfoMessage = config.getString("messages.region-info", "&eWorld: &f%world% &7| &eCorner 1: &f%corner1% &7| &eCorner 2: &f%corner2%");
+        scheduleFailedMessage = config.getString("messages.schedule-failed", "&cCould not complete action. Please try again.");
     }
 
     @Override
@@ -69,7 +71,7 @@ public final class SpawnFlyCommand implements CommandExecutor, TabCompleter {
                     region.saveCorner(cornerKey, player.getLocation());
                     send(player, successMessage);
                     plugin.getFlyManager().updateFlight(player);
-                });
+                }, () -> send(player, scheduleFailedMessage));
             }
             case "reload" -> {
                 plugin.reloadPlugin();
