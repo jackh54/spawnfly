@@ -1,0 +1,35 @@
+region:
+  configured: false
+  world: spawn
+  corner1:
+    x: 0.0
+    y: 0.0
+    z: 0.0
+  corner2:
+    x: 0.0
+    y: 0.0
+    z: 0.0
+
+permissions:
+  fly: spawnfly.fly
+  bypass: spawnfly.bypass
+  world-bypass: spawnfly.flybypass
+  admin: spawnfly.admin
+
+settings:
+  check-interval-ticks: 20
+  ignored-gamemodes:
+    - CREATIVE
+    - SPECTATOR
+
+messages:
+  prefix: "&8[&bSpawnFly&8] "
+  no-permission: "&cYou do not have permission."
+  players-only: "&cOnly players can run this command."
+  usage: "&eUsage: /spawnfly <setcorner1|setcorner2|reload|info>"
+  corner1-set: "&aCorner 1 saved."
+  corner2-set: "&aCorner 2 saved."
+  reload-success: "&aConfiguration reloaded."
+  region-not-configured: "&cRegion is not fully configured yet."
+  region-info: "&eWorld: &f%world% &7| &eCorner 1: &f%corner1% &7| &eCorner 2: &f%corner2%"
+  schedule-failed: "&cCould not complete action. Please try again."
