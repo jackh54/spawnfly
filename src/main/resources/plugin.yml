@@ -1,0 +1,27 @@
+name: SpawnFly
+version: '${project.version}'
+main: com.pandascript.spawnfly.SpawnFly
+api-version: '1.21'
+author: PandaScript
+description: Configurable spawn region flight for Paper servers
+website: https://github.com/PandaScript/spawnfly
+
+commands:
+  spawnfly:
+    description: Manage SpawnFly region and settings
+    usage: /spawnfly <setcorner1|setcorner2|reload|info>
+    permission: spawnfly.admin
+
+permissions:
+  spawnfly.fly:
+    description: Allows flight inside the configured spawn region
+    default: true
+  spawnfly.bypass:
+    description: Allows flight everywhere
+    default: op
+  spawnfly.flybypass:
+    description: Allows flight in the configured spawn world
+    default: false
+  spawnfly.admin:
+    description: Allows SpawnFly admin commands
+    default: op
